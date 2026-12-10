@@ -66,3 +66,42 @@ jobs:
 
       - name: Check code style with Flake8
         run: flake8 app tests
+
+  notify-on-failure:
+    runs-on: ubuntu-latest
+    needs: test
+    if: ${{ always() && needs.test.result == 'failure' && github.event_name == 'push' }}
+
+    steps:
+      - name: Send email notification
+        env:
+          EMAIL_USERNAME: ${{ secrets.EMAIL_USERNAME }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import smtplib
+          from email.message import EmailMessage
+
+          msg = EmailMessage()
+          msg["Subject"] = "Lab08 - CI Test Failed"
+          msg["From"] = os.environ["EMAIL_USERNAME"]
+          msg["To"] = os.environ["EMAIL_TO"]
+
+          msg.set_content(
+              "CI unit tests failed.\n"
+              f"Repository: {os.environ['GITHUB_REPOSITORY']}\n"
+              f"Commit: {os.environ['GITHUB_SHA']}\n"
+              f"Details: https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          )
+
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+              smtp.login(
+                  os.environ["EMAIL_USERNAME"],
+                  os.environ["EMAIL_PASSWORD"]
+              )
+              smtp.send_message(msg)
+
+          print("Email notification sent successfully.")
+          PY
