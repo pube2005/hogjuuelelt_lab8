@@ -1,10 +1,10 @@
 ============================= test session starts ==============================
-platform linux -- Python 3.12.3, pytest-8.4.2, pluggy-1.7.0 -- /home/pvrew/hogjuuelelt_lab8/venv/bin/python
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/pvrew/hogjuuelelt_lab8/venv/bin/python
 cachedir: .pytest_cache
 rootdir: /home/pvrew/hogjuuelelt_lab8
 configfile: pytest.ini
 testpaths: tests
-plugins: cov-6.3.0, platformdirs-4.14.10
+plugins: cov-7.1.0, platformdirs-4.14.10
 collecting ... collected 4 items
 
 tests/test_products.py::TestProduct::test_product_creation PASSED        [ 25%]
@@ -21,4 +21,4 @@ app/__init__.py       0      0   100%
 app/models.py        13      0   100%
 -----------------------------------------------
 TOTAL                13      0   100%
-============================== 4 passed in 0.10s ===============================
+============================== 4 passed in 0.09s ===============================
