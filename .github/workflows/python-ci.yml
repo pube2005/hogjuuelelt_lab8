@@ -133,3 +133,42 @@ jobs:
 
       - name: Run dependency security scan
         run: pip-audit -r requirements.txt
+
+  slack-notification:
+    runs-on: ubuntu-latest
+    needs: [test, lint]
+    if: always() && github.event_name == 'push'
+
+    steps:
+      - name: Send Slack notification
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          TEST_RESULT: ${{ needs.test.result }}
+          LINT_RESULT: ${{ needs.lint.result }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          test = os.environ["TEST_RESULT"]
+          lint = os.environ["LINT_RESULT"]
+
+          status = "SUCCESS" if test == lint == "success" else "FAILED"
+
+          message = {
+              "text": f"Lab08 CI: {status}\n"
+                      f"Repository: {os.environ['GITHUB_REPOSITORY']}\n"
+                      f"Tests: {test}\n"
+                      f"Lint: {lint}"
+          }
+
+          request = urllib.request.Request(
+              os.environ["SLACK_WEBHOOK_URL"],
+              data=json.dumps(message).encode(),
+              headers={"Content-Type": "application/json"}
+          )
+
+          with urllib.request.urlopen(request) as response:
+              print("Slack notification sent:", response.status)
+          PY
