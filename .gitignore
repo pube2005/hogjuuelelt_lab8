@@ -7,3 +7,5 @@ coverage.xml
 htmlcov/
 .env
 .vscode/
+
+*:Zone.Identifier
